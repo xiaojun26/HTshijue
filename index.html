@@ -1,0 +1,361 @@
+import React, { useState, useEffect } from 'react';
+import { 
+  Camera, 
+  Sparkles,
+  User, 
+  ShoppingBag, 
+  Image as ImageIcon, 
+  ShieldCheck, 
+  Zap, 
+  Mail, 
+  ChevronRight,
+  Focus,
+  Maximize2,
+  CheckCircle2,
+  ArrowUpRight,
+  Languages
+} from 'lucide-react';
+
+const App = () => {
+  const [lang, setLang] = useState('zh');
+  const [activeTab, setActiveTab] = useState('全部');
+  const [isScrolled, setIsScrolled] = useState(false);
+
+  // 多语言文案配置 - 针对中国大陆访问优化了专业术语
+  const translations = {
+    zh: {
+      studioName: "Ht视觉设计工作室",
+      navIntro: "简介",
+      navStandards: "交付标准",
+      navPortfolio: "作品展示",
+      navConnect: "立即预约",
+      heroBadge: "3年资深 AI 视觉专家",
+      heroTitle1: "定义",
+      heroTitle2: "次世代商业美学",
+      heroDesc: "专注8K超高清商业影像。严格遵循人体结构学与面料物理质感还原，为跨境电商提供摄影级的一站式视觉解决方案。",
+      exploreWorks: "浏览案例",
+      trusted: "已为 100+ 品牌提供视觉升级",
+      standardsTitle: "极致的商业交付标准",
+      standardsDesc: "我们追求的不仅仅是生成，而是对摄影艺术的像素级复刻。所有输出均对标佳能5D4实拍画质，满足全渠道商用需求。",
+      standard1: "摄影级光影",
+      standard1Desc: "模拟5D4实拍，f/8光圈控制，精准影棚级柔光方案，画面通透且富有深度。",
+      standard2: "人体结构精控",
+      standard2Desc: "严控1:7.5黄金头身比，五官对称无畸变，皮肤纹理真实，彻底告别AI畸形。",
+      standard3: "1:1 质感还原",
+      standard3Desc: "面料版型精准呈现，褶皱随动态自然生成，无穿模无拉伸，还原服装本真。",
+      standard4: "商用纯净度",
+      standard4Desc: "全案输出无任何水印、杂物或Logo。背景极简高端，适配电商所有发布场景。",
+      standard5: "跨境审美定制",
+      standard5Desc: "针对欧美、日韩、东南亚等全球市场定制化面孔与风格，助力品牌出海。",
+      standard6: "8K 极清输出",
+      standard6Desc: "支持超大幅海报打印与详情页深度局部放大，细节分毫毕现。",
+      portfolioTitle: "作品集 / Portfolio",
+      categories: ["全部", "模特图", "跨境电商", "产品展示", "海报设计", "宣传图"],
+      contactTitle: "开启您的",
+      contactTitle2: "品牌视觉革新",
+      contactEmail: "商务邮箱",
+      contactServices: "服务范围",
+      service1: "• AI 模特/服装实拍大片",
+      service2: "• 跨境电商视觉全案",
+      service3: "• 高端产品3D质感展示",
+      service4: "• 品牌创意海报定制",
+      formName: "您的称呼",
+      formContact: "联系方式",
+      formDetails: "需求描述",
+      formPlaceholderName: "例如：陈先生",
+      formPlaceholderContact: "微信或手机号",
+      formPlaceholderMsg: "请简要描述您的项目需求...",
+      formSubmit: "提交咨询",
+      footerRights: "© 2024 Ht视觉设计工作室. 版权所有."
+    },
+    en: {
+      studioName: "Ht Visual Design",
+      navIntro: "Intro",
+      navStandards: "Standards",
+      navPortfolio: "Portfolio",
+      navConnect: "Connect",
+      heroBadge: "3+ Years Senior AI Visual Artist",
+      heroTitle1: "Redefining",
+      heroTitle2: "Commercial Aesthetics",
+      heroDesc: "Specializing in 8K ultra-HD commercial imagery. Committed to zero-distortion anatomy and 1:1 fabric restoration for global brands.",
+      exploreWorks: "Explore Works",
+      trusted: "Trusted by 100+ Global Brands",
+      standardsTitle: "Rigorous Delivery Standards",
+      standardsDesc: "Beyond generation, we pursue the pixel-perfect replication of photography. Every image meets Canon 5D4 standards.",
+      standard1: "Photographic Lighting",
+      standard1Desc: "Simulated 5D4 capture with studio-grade lighting, ensuring clean and deep frames.",
+      standard2: "Anatomical Precision",
+      standard2Desc: "1:7.5 golden ratio, symmetrical features, realistic skin, zero AI distortion.",
+      standard3: "1:1 Texture Restore",
+      standard3Desc: "Accurate garment patterns and natural draping with zero clipping or stretching.",
+      standard4: "Pure Commercial Grade",
+      standard4Desc: "Zero watermarks or artifacts. Minimalist backgrounds designed for e-commerce.",
+      standard5: "Global Customization",
+      standard5Desc: "Tailored faces and styles for US, EU, and Asian markets to match regional vibes.",
+      standard6: "8K Lossless Output",
+      standard6Desc: "Ultra-high detail retention for large posters or deep-zoom product details.",
+      portfolioTitle: "Portfolio Highlights",
+      categories: ["All", "Models", "Global E-com", "Products", "Posters", "Campaigns"],
+      contactTitle: "Elevate Your",
+      contactTitle2: "Brand Vision",
+      contactEmail: "Email",
+      contactServices: "Services",
+      service1: "• AI Fashion Models",
+      service2: "• Global E-commerce Solution",
+      service3: "• Product Visualization",
+      service4: "• Brand Poster Design",
+      formName: "Full Name",
+      formContact: "Contact",
+      formDetails: "Inquiry Details",
+      formPlaceholderName: "Your name",
+      formPlaceholderContact: "WeChat or Phone",
+      formPlaceholderMsg: "Tell us about your project...",
+      formSubmit: "Send Inquiry",
+      footerRights: "© 2024 Ht Visual Design Studio. All Rights Reserved."
+    }
+  };
+
+  const t = (key) => translations[lang][key];
+
+  // 作品数据 - 包含您上传的作品逻辑
+  const projects = [
+    { id: 1, title: 'Studio Series: 8K Model', category: lang === 'zh' ? '模特图' : 'Models', image: 'image_1.png', tags: lang === 'zh' ? ['自然姿态', '零畸变'] : ['Natural', 'Pro'] },
+    { id: 2, title: 'Dark Avant-Garde Editorial', category: lang === 'zh' ? '跨境电商' : 'Global E-com', image: 'image_3.png', tags: lang === 'zh' ? ['1:1还原', '黑白质感'] : ['1:1', 'B&W'] },
+    { id: 3, title: 'Hyper-Realistic Leather', category: lang === 'zh' ? '产品展示' : 'Products', image: 'image_0.png', tags: lang === 'zh' ? ['面料肌理', '8K细节'] : ['Texture', '8K'] },
+    { id: 4, title: 'Fantasy Concept Art', category: lang === 'zh' ? '海报设计' : 'Posters', image: 'image_2.png', tags: lang === 'zh' ? ['创意合成', '视觉冲击'] : ['Creative', 'Visual'] },
+    { id: 5, title: 'Urban Chic Campaign', category: lang === 'zh' ? '模特图' : 'Models', image: 'image_4.png', tags: lang === 'zh' ? ['商业摄影', '电商主图'] : ['Campaign', 'Studio'] },
+    { id: 6, title: 'High-Fashion Runway', category: lang === 'zh' ? '宣传图' : 'Campaigns', image: 'image_5.png', tags: lang === 'zh' ? ['电影感', '场景合成'] : ['Cinematic', 'Runway'] },
+    { id: 7, title: 'Detailed Structure', category: lang === 'zh' ? '产品展示' : 'Products', image: 'image_7.png', tags: lang === 'zh' ? ['细节控', '版型考究'] : ['Structure', 'Quality'] },
+    { id: 8, title: 'Global Collection View', category: lang === 'zh' ? '跨境电商' : 'Global E-com', image: 'image_9.png', tags: lang === 'zh' ? ['多角度', '全案'] : ['Multi-angle', 'Case'] },
+  ];
+
+  const categories = t('categories');
+
+  const filteredProjects = activeTab === '全部' || activeTab === 'All'
+    ? projects 
+    : projects.filter(p => p.category === activeTab);
+
+  useEffect(() => {
+    const handleScroll = () => setIsScrolled(window.scrollY > 50);
+    window.addEventListener('scroll', handleScroll);
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, []);
+
+  return (
+    // 使用系统字体栈优化大陆访问速度，避免加载外部字体
+    <div className="min-h-screen bg-[#F9F8F6] text-[#1A1A1A] selection:bg-blue-100 selection:text-blue-900" style={{ fontFamily: '"PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Helvetica Neue", Helvetica, Arial, sans-serif' }}>
+      
+      {/* 极细微噪点叠加，增强Ins质感 */}
+      <div className="fixed inset-0 pointer-events-none z-[9999] opacity-[0.02] bg-[url('https://grainy-gradients.vercel.app/noise.svg')]"></div>
+
+      {/* 导航栏 */}
+      <nav className={`fixed w-full z-50 transition-all duration-500 ${isScrolled ? 'bg-white/80 backdrop-blur-xl border-b border-black/5 py-4' : 'bg-transparent py-8'}`}>
+        <div className="max-w-7xl mx-auto px-6 flex justify-between items-center">
+          <div className="text-xl font-bold tracking-[0.2em] uppercase">
+            Ht <span className="text-blue-600">Visual</span>
+          </div>
+          <div className="hidden md:flex items-center space-x-8 text-[11px] font-bold tracking-widest uppercase">
+            <a href="#home" className="hover:text-blue-600 transition-colors">{t('navIntro')}</a>
+            <a href="#standard" className="hover:text-blue-600 transition-colors">{t('navStandards')}</a>
+            <a href="#works" className="hover:text-blue-600 transition-colors">{t('navPortfolio')}</a>
+            
+            <button 
+              onClick={() => setLang(lang === 'zh' ? 'en' : 'zh')}
+              className="flex items-center space-x-2 px-3 py-1 border border-black/10 rounded-full hover:bg-black hover:text-white transition-all text-[10px]"
+            >
+              <Languages className="w-3 h-3" />
+              <span>{lang === 'zh' ? 'English' : '中文'}</span>
+            </button>
+
+            <a href="#contact" className="group flex items-center space-x-1 px-6 py-2 bg-black text-white rounded-full hover:bg-blue-600 transition-all">
+              <span>{t('navConnect')}</span>
+              <ArrowUpRight className="w-3 h-3 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
+            </a>
+          </div>
+        </div>
+      </nav>
+
+      {/* 英雄展示区 */}
+      <section id="home" className="relative min-h-screen flex items-center pt-20 overflow-hidden">
+        <div className="max-w-7xl mx-auto px-6 w-full grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+          <div className="lg:col-span-7 z-10">
+            <div className="inline-flex items-center space-x-2 px-3 py-1 bg-blue-50 text-blue-600 rounded-full text-[10px] font-bold tracking-widest uppercase mb-8">
+              <Sparkles className="w-3 h-3" />
+              <span>{t('heroBadge')}</span>
+            </div>
+            <h1 className="text-5xl md:text-[5rem] font-medium leading-[1.1] mb-10 tracking-tight">
+              {t('heroTitle1')} <span className="italic text-blue-600 font-serif">{t('heroTitle2')}</span>
+            </h1>
+            <p className="text-lg md:text-xl text-slate-500 max-w-xl leading-relaxed font-light mb-12">
+              {t('heroDesc')}
+            </p>
+            <div className="flex flex-wrap gap-6">
+              <a href="#works" className="px-10 py-5 bg-black text-white text-xs font-bold tracking-widest uppercase hover:bg-blue-600 transition-all">
+                {t('exploreWorks')}
+              </a>
+              <div className="flex items-center space-x-4">
+                <div className="flex -space-x-3">
+                  {[1,2,3].map(i => (
+                    <div key={i} className="w-10 h-10 rounded-full border-2 border-[#F9F8F6] bg-slate-200 overflow-hidden">
+                      <img src="image_3.png" className="w-full h-full object-cover grayscale" alt="client" />
+                    </div>
+                  ))}
+                </div>
+                <span className="text-[10px] font-bold tracking-widest text-slate-400 uppercase">{t('trusted')}</span>
+              </div>
+            </div>
+          </div>
+          <div className="lg:col-span-5 relative">
+            <div className="relative aspect-[4/5] bg-white rounded-2xl shadow-2xl shadow-black/5 overflow-hidden group border border-black/5">
+              <img src="image_8.png" alt="Hero" className="absolute inset-0 w-full h-full object-cover transition-transform duration-1000 group-hover:scale-110" />
+              <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent"></div>
+              <div className="absolute bottom-6 left-6 right-6 p-5 bg-white/10 backdrop-blur-md border border-white/20 rounded-xl">
+                <p className="text-white text-sm font-medium italic">Ht Visual Design Studio</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* 交付标准 */}
+      <section id="standard" className="py-32 bg-white">
+        <div className="max-w-7xl mx-auto px-6">
+          <div className="flex flex-col md:flex-row md:items-end justify-between mb-24 gap-8">
+            <div className="max-w-2xl">
+              <h2 className="text-4xl md:text-5xl font-medium tracking-tight mb-6">{t('standardsTitle')}</h2>
+              <p className="text-slate-500 text-lg font-light leading-relaxed">
+                {t('standardsDesc')}
+              </p>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-px bg-slate-100 border border-slate-100 overflow-hidden rounded-3xl">
+            {[
+              { icon: <Focus className="w-6 h-6" />, title: t('standard1'), desc: t('standard1Desc') },
+              { icon: <User className="w-6 h-6" />, title: t('standard2'), desc: t('standard2Desc') },
+              { icon: <ShoppingBag className="w-6 h-6" />, title: t('standard3'), desc: t('standard3Desc') },
+              { icon: <ShieldCheck className="w-6 h-6" />, title: t('standard4'), desc: t('standard4Desc') },
+              { icon: <Zap className="w-6 h-6" />, title: t('standard5'), desc: t('standard5Desc') },
+              { icon: <Maximize2 className="w-6 h-6" />, title: t('standard6'), desc: t('standard6Desc') }
+            ].map((item, index) => (
+              <div key={index} className="bg-white p-12 hover:bg-slate-50 transition-colors group">
+                <div className="text-blue-600 mb-8 transition-transform group-hover:scale-110 duration-500">
+                  {item.icon}
+                </div>
+                <h3 className="text-xl font-medium mb-4">{item.title}</h3>
+                <p className="text-slate-500 font-light leading-relaxed text-sm">{item.desc}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* 作品展示 */}
+      <section id="works" className="py-32">
+        <div className="max-w-7xl mx-auto px-6">
+          <div className="flex flex-col md:flex-row justify-between items-center mb-20 gap-8">
+            <h2 className="text-4xl font-serif italic">{t('portfolioTitle')}</h2>
+            <div className="flex flex-wrap justify-center gap-6 border-b border-slate-200">
+              {categories.map(cat => (
+                <button 
+                  key={cat}
+                  onClick={() => setActiveTab(cat)}
+                  className={`text-[10px] uppercase tracking-[0.2em] font-bold pb-4 transition-all relative ${activeTab === cat ? 'text-blue-600' : 'text-slate-400 hover:text-black'}`}
+                >
+                  {cat}
+                  {activeTab === cat && <div className="absolute bottom-[-1px] left-0 w-full h-0.5 bg-blue-600"></div>}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="columns-1 md:columns-2 lg:columns-3 gap-8 space-y-8">
+            {filteredProjects.map(project => (
+              <div key={project.id} className="break-inside-avoid group relative bg-white overflow-hidden rounded-2xl cursor-pointer">
+                <div className="relative aspect-[3/4] overflow-hidden">
+                  <img src={project.image} alt={project.title} className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-110" />
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/20 to-transparent opacity-0 group-hover:opacity-100 transition-all duration-500 flex flex-col justify-end p-8">
+                    <div className="transform translate-y-4 group-hover:translate-y-0 transition-transform duration-500">
+                      <div className="flex flex-wrap gap-2 mb-4">
+                        {project.tags.map(tag => (
+                          <span key={tag} className="text-[9px] uppercase tracking-widest bg-white/10 backdrop-blur-md text-white border border-white/20 px-2 py-1 rounded-sm">{tag}</span>
+                        ))}
+                      </div>
+                      <h3 className="text-white text-xl font-light">{project.title}</h3>
+                      <p className="text-white/60 text-[10px] uppercase tracking-widest mt-1">{project.category}</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* 联系表单 */}
+      <section id="contact" className="py-32 bg-[#1A1A1A] text-white">
+        <div className="max-w-7xl mx-auto px-6">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-24 items-center">
+            <div>
+              <h2 className="text-5xl md:text-7xl font-light mb-12 leading-tight tracking-tighter">
+                {t('contactTitle')} <br />
+                <span className="font-serif italic text-blue-500">{t('contactTitle2')}</span>
+              </h2>
+              
+              <div className="space-y-12">
+                <div className="group cursor-pointer">
+                  <p className="text-slate-500 text-[10px] uppercase tracking-[0.3em] mb-3 font-bold">{t('contactEmail')}</p>
+                  <p className="text-2xl md:text-3xl font-light group-hover:text-blue-500 transition-colors border-b border-white/10 pb-2 inline-block">3274399515@qq.com</p>
+                </div>
+                
+                <div>
+                  <p className="text-slate-500 text-[10px] uppercase tracking-[0.3em] mb-6 font-bold">{t('contactServices')}</p>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm font-light text-slate-300">
+                    <span>{t('service1')}</span>
+                    <span>{t('service2')}</span>
+                    <span>{t('service3')}</span>
+                    <span>{t('service4')}</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div className="relative">
+              <div className="p-10 md:p-14 border border-white/10 rounded-3xl bg-white/[0.01] backdrop-blur-sm">
+                <form className="space-y-8" onSubmit={(e) => e.preventDefault()}>
+                  <div className="space-y-2 group">
+                    <label className="text-[10px] uppercase tracking-widest text-slate-500 font-bold">{t('formName')}</label>
+                    <input type="text" className="w-full bg-transparent border-b border-white/10 py-3 focus:outline-none focus:border-blue-500 transition-all font-light placeholder:text-slate-700" placeholder={t('formPlaceholderName')} />
+                  </div>
+                  <div className="space-y-2 group">
+                    <label className="text-[10px] uppercase tracking-widest text-slate-500 font-bold">{t('formContact')}</label>
+                    <input type="text" className="w-full bg-transparent border-b border-white/10 py-3 focus:outline-none focus:border-blue-500 transition-all font-light placeholder:text-slate-700" placeholder={t('formPlaceholderContact')} />
+                  </div>
+                  <div className="space-y-2 group">
+                    <label className="text-[10px] uppercase tracking-widest text-slate-500 font-bold">{t('formDetails')}</label>
+                    <textarea rows="2" className="w-full bg-transparent border-b border-white/10 py-3 focus:outline-none focus:border-blue-500 transition-all font-light resize-none placeholder:text-slate-700" placeholder={t('formPlaceholderMsg')}></textarea>
+                  </div>
+                  <button className="w-full py-5 bg-white text-black text-[11px] font-bold tracking-[0.2em] uppercase hover:bg-blue-600 hover:text-white transition-all transform hover:-translate-y-1">
+                    {t('formSubmit')}
+                  </button>
+                </form>
+              </div>
+              {/* 背景装饰光晕 */}
+              <div className="absolute -z-10 top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-4/5 h-4/5 bg-blue-600/10 blur-[100px] rounded-full"></div>
+            </div>
+          </div>
+
+          <footer className="mt-32 pt-10 border-t border-white/5 flex flex-col md:flex-row justify-between items-center gap-6">
+            <p className="text-[10px] text-slate-500 uppercase tracking-widest">{t('footerRights')}</p>
+            <div className="flex space-x-8 text-[10px] uppercase tracking-widest text-slate-500">
+              <span className="hover:text-white cursor-pointer transition-colors tracking-[0.2em]">BEHANCE</span>
+              <span className="hover:text-white cursor-pointer transition-colors tracking-[0.2em]">XIAOHONGSHU</span>
+            </div>
+          </footer>
+        </div>
+      </section>
+    </div>
+  );
+};
+
+export default App;
